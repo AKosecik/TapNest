@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TapNest ayarları</title>
+  <link rel="stylesheet" href="/static/editor/editor.css">
+</head>
+<body>
+  <header><h1>TapNest</h1><p id="message" role="status"></p></header>
+  <div id="warnings" role="alert"></div>
+  <main>
+    <section class="deck">
+      <nav id="tabs" aria-label="Sayfalar"></nav>
+      <div id="grid"></div>
+      <p class="note">Tuşa tıklayıp düzenle, sürükleyerek sırasını değiştir.</p>
+    </section>
+
+    <section>
+      <p id="nothing">Düzenlemek için bir tuş seç veya ＋ ile yeni tuş ekle.</p>
+      <form id="form" hidden>
+        <label>İsim <input id="label" maxlength="40"></label>
+        <label>Emoji <input id="emoji" maxlength="8"></label>
+        <div id="emojis"></div>
+        <label>Tür
+          <select id="type">
+            <option value="app">Uygulama aç</option>
+            <option value="shortcut">Kısayol gönder</option>
+          </select>
+        </label>
+        <div id="appfields">
+          <label>Uygulama ara <input id="search" type="search" placeholder="Safari, Spotify…"></label>
+          <select id="apps" size="7" aria-label="Uygulamalar"></select>
+          <label>Uygulama yolu <input id="target"></label>
+        </div>
+        <div id="shortcutfields" hidden>
+          <fieldset><legend>Birlikte basılacaklar</legend><div id="modifiers"></div></fieldset>
+          <label>Ana tuş <select id="key"></select></label>
+        </div>
+        <p id="formerror" role="alert"></p>
+        <button type="submit" class="primary">Kaydet</button>
+        <button type="button" id="delete">Tuşu sil</button>
+      </form>
+    </section>
+
+    <section class="connect">
+      <h2>Cihaz bağla</h2>
+      <p>Telefon veya tablet aynı Wi-Fi'deyken bu adresi açsın:</p>
+      <ul id="urls"></ul>
+      <img id="qr" src="/editor/api/qr.svg?i=0" alt="Panel adresinin QR kodu">
+      <button type="button" id="newcode" class="primary">Eşleştirme kodu oluştur</button>
+      <p id="code" aria-live="polite"></p>
+      <h2>Bağlı cihazlar</h2>
+      <ul id="devices"></ul>
+    </section>
+  </main>
+  <script src="/static/editor/editor.js"></script>
+</body>
+</html>

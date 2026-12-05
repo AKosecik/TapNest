@@ -47,3 +47,14 @@ def test_no_external_urls():
 async def test_files_are_served(client):
     for url in ("/", "/static/panel/panel.js", "/static/panel/panel.css", "/static/panel/icon.png"):
         assert (await client.get(url)).status == 200, url
+
+
+def test_editor_references_all_endpoints():
+    text = read(WEB / "editor" / "index.html") + read(WEB / "editor" / "editor.js")
+    for needed in ("/editor/api/state", "/editor/api/layout", "/editor/api/code",
+                   "/editor/api/devices", "/editor/api/qr.svg"):
+        assert needed in text, needed
+
+
+def test_editor_no_inner_html():
+    assert "innerHTML" not in read(WEB / "editor" / "editor.js")

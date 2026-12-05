@@ -1,0 +1,42 @@
+:root { --bg: #0f1115; --panel: #171b23; --key: #252b37; --edge: #080a0e; --line: #333b4b;
+  --ink: #e8ebf2; --muted: #8a93a6; --accent: #3b82f6; --danger: #b3261e; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 20px; background: var(--bg); color: var(--ink);
+  font: 15px -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; align-items: baseline; gap: 16px; }
+h1 { margin: 0 0 16px; } h2 { font-size: 17px; margin: 0 0 8px; }
+main { display: grid; grid-template-columns: minmax(380px, 2fr) minmax(260px, 1fr) minmax(220px, 1fr);
+  gap: 20px; align-items: start; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+section { background: var(--panel); border-radius: 14px; padding: 16px; min-width: 0; }
+button, input, select { font: inherit; color: var(--ink); background: var(--key);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+label { display: block; margin-bottom: 10px; }
+label input, label select, #apps { display: block; width: 100%; margin-top: 4px; }
+#apps { margin: 0 0 10px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; }
+fieldset label { display: inline-block; margin: 0 12px 0 0; }
+#tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+#tabs button.on { border-color: var(--accent); background: var(--accent); }
+#grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+#grid button { height: 82px; overflow: hidden; padding: 4px; border-radius: 12px;
+  box-shadow: 0 4px 0 var(--edge); }
+#grid button.selected { outline: 3px solid var(--accent); }
+#grid button.add { color: var(--muted); border-style: dashed; box-shadow: none; background: transparent; }
+#grid .emoji { display: block; font-size: 26px; }
+#grid .label { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#emojis { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+#emojis button { padding: 4px 6px; }
+.note, #nothing { color: var(--muted); }
+#warnings p { background: var(--danger); padding: 10px 14px; border-radius: 8px; }
+#formerror { color: #ff8a80; }
+.connect ul { padding: 0; list-style: none; overflow-wrap: anywhere; }
+.connect li { margin-bottom: 6px; }
+.connect li button { margin-left: 8px; padding: 3px 8px; }
+#qr { display: block; width: 180px; height: 180px; background: #fff; border-radius: 8px; margin-bottom: 12px; }
+#code { font-size: 28px; letter-spacing: 4px; min-height: 1.4em; }
+#code small { display: block; font-size: 13px; letter-spacing: 0; color: var(--muted); }
