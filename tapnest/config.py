@@ -6,6 +6,7 @@ import logging
 import os
 import string
 import sys
+import threading
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -116,6 +117,7 @@ class ConfigStore:
     def __init__(self, home: Path | None = None):
         self.home = Path(home) if home else default_home()
         self.path = self.home / "config.json"
+        self._lock = threading.Lock()
         self._reset()
         if self.path.exists():
             try:
@@ -141,15 +143,16 @@ class ConfigStore:
         self.mic_level = level if isinstance(level, int) else None
 
     def save(self) -> None:
-        self.home.mkdir(parents=True, exist_ok=True)
-        data = {
-            "layout": layout_to_dict(self.layout),
-            "devices": self.devices,
-            "mic_level": self.mic_level,
-        }
-        temp = self.path.with_suffix(".tmp")
-        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(temp, self.path)
+        with self._lock:
+            self.home.mkdir(parents=True, exist_ok=True)
+            data = {
+                "layout": layout_to_dict(self.layout),
+                "devices": self.devices,
+                "mic_level": self.mic_level,
+            }
+            temp = self.path.with_suffix(".tmp")
+            temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(temp, self.path)
 
     def find_button(self, button_id: str) -> Button | None:
         for page in self.layout.pages:
