@@ -201,6 +201,8 @@ def create_app(store: ConfigStore, auth: Auth, backend: Backend,
     app.router.add_post("/api/pair", _pair)
     app.router.add_get("/ws", _websocket)
     app.router.add_static("/static/panel", WEB / "panel")
+    from tapnest.editor import setup_editor  # döngüsel içe aktarmayı önler
+    setup_editor(app)
     app.on_response_prepare.append(_no_cache)
     app.cleanup_ctx.append(lambda a: _background(a, poll_interval))
     app.on_shutdown.append(_close_sockets)
