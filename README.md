@@ -57,6 +57,9 @@ kullanın ya da router'dan sabit IP verin.
 Mac'te mikrofon susturma, giriş seviyesini sıfıra çeker; seviyeyi kendisi ayarlayan
 toplantı uygulamaları bunu geçersiz kılabilir.
 
+Kısayollarda, o anki klavye düzeninde değiştiricisiz bulunmayan noktalama tuşları
+(ör. Türkçe Q'da `[ ] ; '`) listede görünmez. Düzeni değiştirirseniz programı yeniden başlatın.
+
 ## Geliştirme
 
 ```bash

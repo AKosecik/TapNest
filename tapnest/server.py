@@ -30,6 +30,8 @@ class Hub:
         self.clients: dict[web.WebSocketResponse, str] = {}
         self._audio = asyncio.Lock()
         self._state: dict | None = None
+        self._volume: tuple | None = None  # (değer, isteyen cihaz, req)
+        self._volume_task: asyncio.Task | None = None
 
     def layout(self) -> dict:
         """Cihaza giden görünüm: tuşların hedefleri bilerek yoktur."""
@@ -78,7 +80,8 @@ class Hub:
                 await self._press(button_id)
             elif (kind == "volume" and type(value) in (int, float)
                     and math.isfinite(value)):
-                await self._set_audio(self.backend.set_volume, max(0, min(100, round(value))))
+                self._queue_volume(ws, max(0, min(100, round(value))), message.get("req"))
+                return
             elif kind in ("mute", "mic") and type(value) is bool:
                 action = self.backend.set_muted if kind == "mute" else self.backend.set_mic_muted
                 await self._set_audio(action, value)
@@ -110,10 +113,34 @@ class Hub:
         async with self._audio:
             await asyncio.to_thread(action, value)
 
+    # Sürgü saniyede ~10 değer yollar, işletim sistemi daha yavaştır: yalnız en son
+    # değer uygulanır ve mesaj döngüsü (tuş basışları) beklemez.
+    def _queue_volume(self, ws: web.WebSocketResponse, value: int, req: object) -> None:
+        self._volume = (value, ws, req)
+        if self._volume_task is None or self._volume_task.done():
+            self._volume_task = asyncio.create_task(self._apply_volume())
+
+    async def _apply_volume(self) -> None:
+        while self._volume is not None:
+            while self._volume is not None:
+                value, ws, req = self._volume
+                self._volume = None
+                try:
+                    await self._set_audio(self.backend.set_volume, value)
+                except Exception as problem:
+                    if not isinstance(problem, ActionError):
+                        log.exception("Ses ayarlanamadı")
+                        problem = ActionError("Beklenmeyen hata")
+                    await self.send(ws, {"type": "result", "req": req, "id": None,
+                                         "ok": False, "error": str(problem)})
+            await self.broadcast_state(force=True)
+
     async def poll(self, interval: float) -> None:
         while True:
             await asyncio.sleep(interval)
-            if self.clients:
+            # Ses uygulanırken ara değerleri yayınlama: sürgü geri zıplar.
+            busy = self._volume_task is not None and not self._volume_task.done()
+            if self.clients and not busy:
                 await self.broadcast_state()
 
 

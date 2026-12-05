@@ -63,6 +63,14 @@ class MacBackend(Backend):
             raise ActionError(PERMISSION_MESSAGE)
         super().send_shortcut(modifiers, key)
 
+    def unsupported_keys(self) -> list[str]:
+        # pynput bulamadığı karakteri 0 koduyla (fiziksel A tuşu) gönderir.
+        from pynput._util.darwin import get_unicode_to_keycode_map
+
+        from tapnest.backends.keys import unsupported
+        layout = get_unicode_to_keycode_map()
+        return unsupported(lambda char: char in layout)
+
     def warnings(self) -> list[str]:
         return [] if self.trusted() else [PERMISSION_MESSAGE]
 

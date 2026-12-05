@@ -24,8 +24,14 @@ class Backend:
     def open_app(self, target: str) -> None:
         raise NotImplementedError
 
+    def unsupported_keys(self) -> list[str]:
+        """Şu anki klavye düzeninde kısayol olarak gönderilemeyen tuşlar."""
+        return []
+
     def send_shortcut(self, modifiers: list[str], key: str) -> None:
         from tapnest.backends import keys
+        if key in self.unsupported_keys():
+            raise ActionError("Bu tuş şu anki klavye düzeninde yok; başka bir tuş seçin")
         keys.send(modifiers, key)
 
     def audio_state(self) -> AudioState:

@@ -1,9 +1,19 @@
 """pynput ile klavye kısayolu gönderme."""
 from __future__ import annotations
 
+import string
+from typing import Callable
+
 from tapnest.backends.base import ActionError
+from tapnest.config import KEYS
 
 _controller = None
+
+
+def unsupported(available: Callable[[str], bool]) -> list[str]:
+    """Noktalama tuşlarından düzende değiştiricisiz bulunmayanlar."""
+    return [k for k in KEYS
+            if len(k) == 1 and k in string.punctuation and not available(k)]
 
 
 def send(modifiers: list[str], key: str, controller=None) -> None:

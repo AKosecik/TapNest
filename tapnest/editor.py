@@ -5,6 +5,7 @@ import asyncio
 import io
 import ipaddress
 import socket
+import subprocess
 import sys
 
 import qrcode
@@ -41,8 +42,21 @@ async def guard(request: web.Request, handler):
     return await handler(request)
 
 
+def _local_name() -> str:
+    """mDNS (.local) adı. Mac'te gethostname() router'ın verdiği ad olabilir."""
+    if sys.platform == "darwin":
+        try:
+            name = subprocess.check_output(
+                ["/usr/sbin/scutil", "--get", "LocalHostName"], text=True, timeout=2).strip()
+            if name:
+                return name
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return socket.gethostname().split(".")[0]
+
+
 def lan_addresses(port: int) -> list[str]:
-    name = socket.gethostname().split(".")[0]
+    name = _local_name()
     hosts = [f"{name}.local"] if name else []
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
         try:
@@ -70,7 +84,8 @@ async def _state(request: web.Request) -> web.Response:
         "urls": lan_addresses(_port(request)),
         "warnings": hub.backend.warnings(),
         "platform": hub.backend.platform,
-        "keys": list(KEYS),
+        # unsupported_keys ana iş parçacığında kalmalı (macOS klavye API'si).
+        "keys": [k for k in KEYS if k not in hub.backend.unsupported_keys()],
     })
 
 
