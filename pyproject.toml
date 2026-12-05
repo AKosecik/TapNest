@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tapnest"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp",
+    "pynput",
+    "qrcode",
+    "pycaw; sys_platform == 'win32'",
+    "comtypes; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-aiohttp"]
+
+[tool.setuptools.packages.find]
+include = ["tapnest*"]
+
+[tool.setuptools.package-data]
+tapnest = ["web/**/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
