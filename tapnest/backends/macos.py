@@ -11,7 +11,8 @@ OSASCRIPT = "/usr/bin/osascript"
 DEFAULT_MIC_LEVEL = 75
 PERMISSION_MESSAGE = (
     "Kısayollar için: Sistem Ayarları > Gizlilik ve Güvenlik > "
-    "Erişilebilirlik'ten Terminal'e izin verin."
+    "Erişilebilirlik'ten Python'a (Terminal'den başlattıysanız Terminal'e) izin verip "
+    "TapNest'i yeniden başlatın."
 )
 APP_DIRS = [
     Path("/Applications"),

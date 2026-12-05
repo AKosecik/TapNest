@@ -5,33 +5,31 @@ uygulama açma, kısayol gönderme, ses ayarı ve mikrofon susturma.
 
 ## Kurulum
 
-Python 3.11 veya üzeri gerekir. Komutlar proje klasöründe çalıştırılır.
+Gerekenler: **Python 3.11 veya üzeri** ([python.org](https://www.python.org/downloads/))
+ve kurulum sırasında internet. Zip dosyasını açıp ilgili betiği çalıştırın.
 
-**Mac**
+| | Kur / güncelle | Kaldır |
+|---|---|---|
+| Mac | `kur-mac.command` | `kaldir-mac.command` |
+| Windows | `kur-windows.bat` | `kaldir-windows.bat` |
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/pip install .
-.venv/bin/python -m tapnest
-```
+Kurulumdan sonra TapNest arka planda çalışır ve oturum açılınca kendiliğinden başlar.
+Ayar sayfası: <http://localhost:8765/editor>
 
-**Windows** (PowerShell)
+- **Mac "açılamıyor" derse:** Sistem Ayarları > Gizlilik ve Güvenlik > "Yine de Aç".
+- **Windows "bilgisayarınızı korudu" derse:** Ek bilgi > Yine de çalıştır.
+- **Python kurarken (Windows):** "Add python.exe to PATH" kutusunu işaretleyin.
 
-```powershell
-py -m venv .venv
-.venv\Scripts\pip install .
-.venv\Scripts\python -m tapnest
-```
+Her bilgisayarın tuşları ve eşleştirmesi ayrıdır.
 
 > Windows tarafı henüz gerçek bir Windows bilgisayarda **denenmedi**.
 
-Program açılınca ayar sayfası tarayıcıda açılır. Başka port için `--port 9000`,
-sayfayı açmadan başlatmak için `--no-browser`. Kapatmak için Ctrl+C.
+Kurmadan elle çalıştırmak için: `python -m tapnest` (`--port 9000`, `--no-browser`).
 
 ## İzinler
 
 - **Mac:** Kısayol gönderebilmek için Sistem Ayarları > Gizlilik ve Güvenlik >
-  Erişilebilirlik'ten, programı başlattığınız uygulamaya (ör. Terminal) izin verin.
+  Erişilebilirlik'ten, Python'a (elle başlattıysanız Terminal'e) izin verin.
 - **Windows:** Güvenlik duvarı sorarsa yalnızca **özel ağlar** için izin verin.
 
 ## Cihaz bağlama

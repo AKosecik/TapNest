@@ -9,9 +9,10 @@ import webbrowser
 
 from aiohttp import web
 
+from tapnest import autostart
 from tapnest.auth import Auth
 from tapnest.backends import get_backend
-from tapnest.config import ConfigStore
+from tapnest.config import ConfigStore, default_home
 from tapnest.editor import lan_addresses
 from tapnest.server import create_app
 
@@ -45,15 +46,41 @@ async def serve(port: int, open_browser: bool) -> int:
     return 0
 
 
+def ensure_streams() -> None:
+    """Penceresiz çalışırken (pythonw) çıktıyı günlük dosyasına yönlendirir."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    home = default_home()
+    home.mkdir(parents=True, exist_ok=True)
+    log = open(home / "tapnest.log", "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stdout or log
+    sys.stderr = sys.stderr or log
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tapnest")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="ayar sayfasını açma")
+    parser.add_argument("--autostart", choices=("on", "off"),
+                        help="oturum açılınca başlatmayı aç/kapat")
+    ensure_streams()
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")  # eski Windows konsolları
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+    if args.autostart:
+        try:
+            if args.autostart == "on":
+                autostart.enable(args.port)
+                print("TapNest başlatıldı; oturum açınca kendiliğinden çalışacak.")
+            else:
+                autostart.disable()
+                print("Otomatik başlatma kapatıldı.")
+        except (OSError, RuntimeError) as error:
+            print(error)
+            return 1
+        return 0
     try:
         return asyncio.run(serve(args.port, not args.no_browser))
     except KeyboardInterrupt:
