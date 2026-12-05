@@ -1,0 +1,64 @@
+"""python -m tapnest"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import sys
+import webbrowser
+
+from aiohttp import web
+
+from tapnest.auth import Auth
+from tapnest.backends import get_backend
+from tapnest.config import ConfigStore
+from tapnest.editor import lan_addresses
+from tapnest.server import create_app
+
+
+async def serve(port: int, open_browser: bool) -> int:
+    store = ConfigStore()
+    backend = get_backend(store)
+    runner = web.AppRunner(create_app(store, Auth(store), backend), access_log=None,
+                           shutdown_timeout=2)
+    await runner.setup()
+    try:
+        try:
+            await web.TCPSite(runner, "0.0.0.0", port).start()
+        except OSError:
+            print(f"Port {port} kullanımda. TapNest zaten açık olabilir; "
+                  "ya da --port ile başka bir port seçin.")
+            return 1
+        editor = f"http://localhost:{port}/editor"
+        print(f"TapNest çalışıyor.\n\nAyar sayfası (bu bilgisayarda): {editor}")
+        print("Telefon/tablet adresi:")
+        for url in lan_addresses(port):
+            print(f"  {url}")
+        for warning in backend.warnings():
+            print(f"\nUyarı: {warning}")
+        print("\nKapatmak için Ctrl+C.", flush=True)
+        if open_browser:
+            webbrowser.open(editor)
+        await asyncio.Event().wait()
+    finally:
+        await runner.cleanup()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="tapnest")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true", help="ayar sayfasını açma")
+    args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # eski Windows konsolları
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+    try:
+        return asyncio.run(serve(args.port, not args.no_browser))
+    except KeyboardInterrupt:
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
