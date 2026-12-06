@@ -14,6 +14,7 @@ from typing import Literal
 log = logging.getLogger(__name__)
 
 MAX_BUTTONS = 15
+MAX_APPS = 10
 MODIFIERS = ("ctrl", "alt", "shift", "cmd")
 KEYS = (
     *string.ascii_lowercase,
@@ -35,7 +36,7 @@ class Button:
     label: str
     emoji: str
     type: Literal["app", "shortcut"]
-    target: str | None = None
+    targets: list[str] = field(default_factory=list)
     modifiers: list[str] = field(default_factory=list)
     key: str | None = None
 
@@ -58,6 +59,20 @@ def _text(data: dict, name: str, limit: int, required: bool = True) -> str:
     return value
 
 
+def _parse_targets(data: dict) -> list[str]:
+    targets = data.get("targets")
+    if targets is None and "target" in data:  # eski ayar dosyaları tek hedef tutardı
+        targets = [data["target"]]
+    if not isinstance(targets, list) or not 1 <= len(targets) <= MAX_APPS:
+        raise ConfigError(f"Bir tuşa 1 ile {MAX_APPS} arası uygulama seçin")
+    for target in targets:
+        if not isinstance(target, str) or not target.strip() or len(target) > 1024:
+            raise ConfigError("Geçersiz alan: targets")
+    if len(set(targets)) != len(targets):
+        raise ConfigError("Aynı uygulama iki kez eklenemez")
+    return targets
+
+
 def _parse_button(data: object) -> Button:
     if not isinstance(data, dict):
         raise ConfigError("Geçersiz tuş")
@@ -68,7 +83,7 @@ def _parse_button(data: object) -> Button:
         type=data.get("type"),
     )
     if button.type == "app":
-        button.target = _text(data, "target", 1024)
+        button.targets = _parse_targets(data)
     elif button.type == "shortcut":
         modifiers = data.get("modifiers", [])
         if not isinstance(modifiers, list) or any(m not in MODIFIERS for m in modifiers):

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from tapnest.config import ConfigError, ConfigStore, parse_layout
@@ -5,7 +7,7 @@ from tapnest.config import ConfigError, ConfigStore, parse_layout
 
 def app_button(i, **extra):
     return {"id": f"b{i}", "label": "Safari", "emoji": "🌐", "type": "app",
-            "target": "/Applications/Safari.app", **extra}
+            "targets": ["/Applications/Safari.app"], **extra}
 
 
 def shortcut_button(i=1, **extra):
@@ -35,7 +37,11 @@ def test_roundtrip(tmp_path):
     [{"id": "p", "buttons": [app_button(i) for i in range(16)]}],
     [{"id": "p", "buttons": [app_button(1), app_button(1)]}],
     [{"id": "p", "buttons": [app_button(1, type="run")]}],
-    [{"id": "p", "buttons": [app_button(1, target="")]}],
+    [{"id": "p", "buttons": [app_button(1, targets=[])]}],
+    [{"id": "p", "buttons": [app_button(1, targets=[""])]}],
+    [{"id": "p", "buttons": [app_button(1, targets="/Applications/Safari.app")]}],
+    [{"id": "p", "buttons": [app_button(1, targets=["/A.app", "/A.app"])]}],
+    [{"id": "p", "buttons": [app_button(1, targets=[f"/A{i}.app" for i in range(11)])]}],
     [{"id": "p", "buttons": [shortcut_button(key="nope")]}],
     [{"id": "p", "buttons": [shortcut_button(modifiers=["hyper"])]}],
     [{"id": "p", "buttons": ["metin"]}],
@@ -57,3 +63,22 @@ def test_home_from_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("TAPNEST_HOME", str(tmp_path))
     ConfigStore().save()
     assert (tmp_path / "config.json").exists()
+
+
+def test_legacy_target_becomes_targets(tmp_path):
+    legacy = {"id": "b1", "label": "Safari", "emoji": "🌐", "type": "app",
+              "target": "/Applications/Safari.app"}
+    (tmp_path / "config.json").write_text(
+        json.dumps({"layout": {"pages": [{"id": "p", "buttons": [legacy]}]}}), encoding="utf-8")
+    store = ConfigStore(tmp_path)
+    assert store.find_button("b1").targets == ["/Applications/Safari.app"]
+    store.save()
+    saved = json.loads((tmp_path / "config.json").read_text(encoding="utf-8"))
+    assert saved["layout"]["pages"][0]["buttons"][0]["targets"] == ["/Applications/Safari.app"]
+    assert "target" not in saved["layout"]["pages"][0]["buttons"][0]
+
+
+def test_many_targets_accepted():
+    layout = parse_layout({"pages": [{"id": "p", "buttons": [
+        app_button(1, targets=[f"/A{i}.app" for i in range(10)])]}]})
+    assert len(layout.pages[0].buttons[0].targets) == 10

@@ -2,7 +2,7 @@ import json
 
 from aiohttp import WSMsgType
 
-from tapnest.backends.base import AudioState
+from tapnest.backends.base import ActionError, AudioState
 from tapnest.server import HUB
 from conftest import next_of
 
@@ -36,7 +36,7 @@ async def test_hello_hides_targets(connect):
     ws, hello = await connect()
     assert hello["layout"]["pages"][0]["buttons"][0] == {"id": "app", "label": "Safari", "emoji": "🌐"}
     text = json.dumps(hello)
-    assert "Applications" not in text and "modifiers" not in text and "target" not in text
+    assert "Applications" not in text and "modifiers" not in text and "target" not in text and "targets" not in text
     assert hello["state"] == {"volume": 40, "muted": False, "mic_muted": False}
 
 
@@ -114,3 +114,28 @@ async def test_revoke_kicks_open_socket(connect, app, auth, token):
     await app[HUB].kick(device_id)
     assert (await next_of(ws, "unauthorized"))
     assert (await ws.receive(timeout=2)).type in (WSMsgType.CLOSE, WSMsgType.CLOSED)
+
+
+async def test_press_opens_every_app(connect, backend, store):
+    store.find_button("app").targets = ["/Applications/Safari.app", "/System/Applications/Notes.app",
+                                        "/System/Applications/Calendar.app"]
+    ws, _ = await connect()
+    await ws.send_json({"type": "press", "id": "app", "req": 1})
+    assert (await next_of(ws, "result"))["ok"]
+    assert sorted(backend.calls) == sorted(("open_app", t) for t in store.find_button("app").targets)
+
+
+async def test_press_reports_failed_apps_but_opens_the_rest(connect, backend, store):
+    store.find_button("app").targets = ["/Applications/Safari.app", "/yok/Eksik.app", "/System/Applications/Notes.app"]
+
+    def open_app(target):
+        if "Eksik" in target:
+            raise ActionError("Uygulama bulunamadı")
+        backend.calls.append(("open_app", target))
+    backend.open_app = open_app
+    ws, _ = await connect()
+    await ws.send_json({"type": "press", "id": "app", "req": 1})
+    result = await next_of(ws, "result")
+    assert result["ok"] is False and result["error"] == "Eksik: Uygulama bulunamadı"
+    assert sorted(backend.calls) == [("open_app", "/Applications/Safari.app"),
+                                     ("open_app", "/System/Applications/Notes.app")]

@@ -7,7 +7,7 @@ from tapnest.server import create_app
 
 LAYOUT = {"pages": [{"id": "p1", "buttons": [
     {"id": "app", "label": "Safari", "emoji": "🌐", "type": "app",
-     "target": "/Applications/Safari.app"},
+     "targets": ["/Applications/Safari.app"]},
     {"id": "kisa", "label": "Kopyala", "emoji": "📋", "type": "shortcut",
      "modifiers": ["cmd"], "key": "c"},
 ]}]}

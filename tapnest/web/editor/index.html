@@ -29,9 +29,12 @@
           </select>
         </label>
         <div id="appfields">
-          <label>Uygulama ara <input id="search" type="search" placeholder="Safari, Spotify…"></label>
-          <select id="apps" size="7" aria-label="Uygulamalar"></select>
-          <label>Uygulama yolu <input id="target"></label>
+          <label>Uygulama ara <input id="search" type="search" placeholder="Safari, Notes, Calendar…"></label>
+          <p id="chosen" class="note" aria-live="polite"></p>
+          <div id="apps" role="group" aria-label="Uygulamalar"></div>
+          <label>Listede yoksa yolunu ekle
+            <span class="row"><input id="extra" placeholder="/Applications/Uygulama.app">
+            <button type="button" id="addextra">Ekle</button></span></label>
         </div>
         <div id="shortcutfields" hidden>
           <fieldset><legend>Birlikte basılacaklar</legend><div id="modifiers"></div></fieldset>

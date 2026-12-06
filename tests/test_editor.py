@@ -49,7 +49,7 @@ async def test_own_origin_allowed(client):
 
 async def test_state(client, auth, token):
     data = await (await client.get("/editor/api/state")).json()
-    assert data["layout"]["pages"][0]["buttons"][0]["target"] == "/Applications/Safari.app"
+    assert data["layout"]["pages"][0]["buttons"][0]["targets"] == ["/Applications/Safari.app"]
     assert data["apps"][0]["name"] == "Safari" and data["platform"] == "mac"
     assert data["devices"][0]["name"] == "iPad" and "hash" not in data["devices"][0]
     assert data["urls"] and "c" in data["keys"] and data["warnings"] == []

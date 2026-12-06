@@ -26,6 +26,11 @@ Her bilgisayarın tuşları ve eşleştirmesi ayrıdır.
 
 Kurmadan elle çalıştırmak için: `python -m tapnest` (`--port 9000`, `--no-browser`).
 
+## Tuşlar
+
+Bir tuşa en fazla 10 uygulama bağlanabilir; tuşa basınca hepsi aynı anda açılır.
+Ayar sayfasında uygulamaları onay kutusuyla işaretleyin.
+
 ## İzinler
 
 - **Mac:** Kısayol gönderebilmek için Sistem Ayarları > Gizlilik ve Güvenlik >

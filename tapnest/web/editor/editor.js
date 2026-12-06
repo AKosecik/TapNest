@@ -102,7 +102,7 @@ function renderGrid() {
   for (let i = buttons.length; i < MAX; i++) {
     nodes.push(element("button", {
       type: "button", className: "add", textContent: "＋", ariaLabel: "Yeni tuş",
-      onclick: () => select({ id: newId(), label: "", emoji: "⭐", type: "app", target: "", modifiers: [], key: null }),
+      onclick: () => select({ id: newId(), label: "", emoji: "⭐", type: "app", targets: [], modifiers: [], key: null }),
     }));
   }
   $("grid").replaceChildren(...nodes);
@@ -113,12 +113,30 @@ function showType() {
   $("shortcutfields").hidden = $("type").value !== "shortcut";
 }
 
+// Seçilen uygulamaların yolları; arama süzgeci değişse de korunur.
+let chosen = [];
+
 function renderApps() {
   const query = $("search").value.toLocaleLowerCase("tr");
-  $("apps").replaceChildren(...data.apps
-    .filter((app) => app.name.toLocaleLowerCase("tr").includes(query))
-    .map((app) => element("option", { value: app.path, textContent: app.name })));
-  $("apps").value = $("target").value;
+  const known = new Set(data.apps.map((app) => app.path));
+  // Listede olmayan (elle eklenen) yollar da işaretli görünür.
+  const apps = [...data.apps, ...chosen.filter((path) => !known.has(path))
+    .map((path) => ({ name: path.split(/[\\/]/).pop().replace(/\.app$/i, ""), path }))];
+  $("apps").replaceChildren(...apps
+    .filter((app) => chosen.includes(app.path) || app.name.toLocaleLowerCase("tr").includes(query))
+    .map((app) => element("label", {}, element("input", {
+      type: "checkbox", value: app.path, checked: chosen.includes(app.path),
+      onchange: (event) => toggleApp(app, event.target.checked),
+    }), app.name)));
+  $("chosen").textContent = chosen.length
+    ? `${chosen.length} uygulama seçili` : "Hiç uygulama seçilmedi.";
+}
+
+function toggleApp(app, on) {
+  chosen = chosen.filter((path) => path !== app.path);
+  if (on) chosen.push(app.path);
+  if (on && !$("label").value) $("label").value = app.name.slice(0, 40);
+  renderApps();
 }
 
 function select(button) {
@@ -132,7 +150,7 @@ function select(button) {
   $("label").value = selected.label;
   $("emoji").value = selected.emoji;
   $("type").value = selected.type;
-  $("target").value = selected.target || "";
+  chosen = [...(selected.targets || [])];
   $("search").value = "";
   $("key").value = selected.key || "c";
   for (const box of $("modifiers").querySelectorAll("input")) {
@@ -152,8 +170,8 @@ $("form").addEventListener("submit", async (event) => {
     type: $("type").value,
   };
   if (button.type === "app") {
-    button.target = $("target").value.trim();
-    if (!button.target) { $("formerror").textContent = "Listeden bir uygulama seç veya yolunu yaz."; return; }
+    button.targets = chosen;
+    if (!button.targets.length) { $("formerror").textContent = "En az bir uygulama seç."; return; }
   } else {
     button.modifiers = [...$("modifiers").querySelectorAll("input:checked")].map((box) => box.value);
     button.key = $("key").value;
@@ -181,11 +199,11 @@ $("delete").addEventListener("click", async () => {
 
 $("type").addEventListener("change", showType);
 $("search").addEventListener("input", renderApps);
-$("apps").addEventListener("change", () => {
-  $("target").value = $("apps").value;
-  if (!$("label").value && $("apps").selectedOptions[0]) {
-    $("label").value = $("apps").selectedOptions[0].textContent.slice(0, 40);
-  }
+$("addextra").addEventListener("click", () => {
+  const path = $("extra").value.trim();
+  if (path && !chosen.includes(path)) chosen.push(path);
+  $("extra").value = "";
+  renderApps();
 });
 
 function renderDevices() {

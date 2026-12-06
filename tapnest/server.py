@@ -5,6 +5,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 from contextlib import suppress
 from dataclasses import asdict
 from pathlib import Path
@@ -19,6 +20,11 @@ log = logging.getLogger(__name__)
 
 WEB = Path(__file__).parent / "web"
 AUTH_TIMEOUT = 10
+
+
+def _app_name(target: str) -> str:
+    name = re.split(r"[\\/]", target.rstrip("\\/"))[-1]
+    return name.rsplit(".", 1)[0] if "." in name else name
 
 
 class Hub:
@@ -104,10 +110,28 @@ class Hub:
         if button is None:
             raise ActionError("Tuş bulunamadı")
         if button.type == "app":
-            await asyncio.to_thread(self.backend.open_app, button.target)
+            await self._open_apps(button.targets)
         else:
             # pynput macOS'ta yan iş parçacığında çökebilir: ana döngüde çağrılır.
             self.backend.send_shortcut(button.modifiers, button.key)
+
+    async def _open_apps(self, targets: list[str]) -> None:
+        """Hepsini aynı anda açar; biri başarısız olsa da diğerleri açılır."""
+        results = await asyncio.gather(
+            *(asyncio.to_thread(self.backend.open_app, t) for t in targets),
+            return_exceptions=True)
+        problems = []
+        for target, result in zip(targets, results):
+            if not isinstance(result, BaseException):
+                continue
+            if isinstance(result, ActionError):
+                reason = str(result)
+            else:
+                log.error("Uygulama açılamadı: %s", target, exc_info=result)
+                reason = "Beklenmeyen hata"
+            problems.append(f"{_app_name(target)}: {reason}" if len(targets) > 1 else reason)
+        if problems:
+            raise ActionError("; ".join(problems))
 
     async def _set_audio(self, action, value) -> None:
         async with self._audio:
