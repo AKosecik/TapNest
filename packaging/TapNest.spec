@@ -7,7 +7,7 @@ a = Analysis(
     [str(root / "packaging" / "entry.py")],
     pathex=[str(root)],
     datas=[(str(root / "tapnest" / "web"), "tapnest/web")],
-    hiddenimports=["pynput.keyboard._darwin", "pynput.mouse._darwin", "rumps"],
+    hiddenimports=["pynput.keyboard._darwin", "pynput.mouse._darwin", "rumps", "webview"],
 )
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="TapNest", console=False)

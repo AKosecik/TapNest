@@ -10,6 +10,7 @@ dependencies = [
     "aiohttp",
     "pynput",
     "rumps; sys_platform == 'darwin'",
+    "pywebview; sys_platform == 'darwin'",
     "qrcode",
     "pycaw; sys_platform == 'win32'",
     "comtypes; sys_platform == 'win32'",

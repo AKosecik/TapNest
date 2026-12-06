@@ -5,12 +5,13 @@ import argparse
 import asyncio
 import logging
 import signal
+import subprocess
 import sys
 import webbrowser
 
 from aiohttp import web
 
-from tapnest import autostart, tray
+from tapnest import autostart, tray, window
 from tapnest.auth import Auth
 from tapnest.backends import get_backend
 from tapnest.config import ConfigStore, default_home
@@ -31,7 +32,10 @@ async def serve(port: int, open_browser: bool, show_tray: bool = False) -> int:
             print(f"Port {port} kullanımda. TapNest zaten açık olabilir; "
                   "ya da --port ile başka bir port seçin.")
             if open_browser:
-                webbrowser.open(f"http://localhost:{port}/editor")
+                if show_tray:  # uygulama zaten açık: ayar penceresini göster
+                    subprocess.Popen(tray.window_command(port))
+                else:
+                    webbrowser.open(f"http://localhost:{port}/editor")
             return 1
         editor = f"http://localhost:{port}/editor"
         print(f"TapNest çalışıyor.\n\nAyar sayfası (bu bilgisayarda): {editor}")
@@ -41,9 +45,9 @@ async def serve(port: int, open_browser: bool, show_tray: bool = False) -> int:
         for warning in backend.warnings():
             print(f"\nUyarı: {warning}")
         print("\nKapatmak için Ctrl+C.", flush=True)
-        if open_browser:
+        icon = tray.start(port, open_window=open_browser) if show_tray else None
+        if open_browser and not show_tray:
             webbrowser.open(editor)
-        icon = tray.start(port) if show_tray else None
         stop = asyncio.Event()
         if sys.platform != "win32":  # simge menüsünden çıkış SIGTERM yollar
             for name in ("SIGINT", "SIGTERM"):
@@ -76,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-tray", action="store_true", help="menü çubuğu simgesini gösterme")
     parser.add_argument("--tray-icon", action="store_true", help="kaynaktan çalışırken de simge göster")
     parser.add_argument("--tray", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--open-window", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--window", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--parent", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--autostart", choices=("on", "off"),
                         help="oturum açılınca başlatmayı aç/kapat")
@@ -86,7 +92,10 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="replace")  # eski Windows konsolları
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     if args.tray:
-        tray.run(args.tray, args.parent)
+        tray.run(args.tray, args.parent, args.open_window)
+        return 0
+    if args.window:
+        window.run(args.window)
         return 0
     if args.autostart:
         try:

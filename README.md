@@ -9,7 +9,7 @@ uygulama açma, kısayol gönderme, ses ayarı ve mikrofon susturma.
 
 1. `TapNest.dmg` dosyasını açıp **TapNest**'i Uygulamalar klasörüne sürükleyin.
 2. İlk açılışta Mac "açılamıyor" derse: Sistem Ayarları > Gizlilik ve Güvenlik > "Yine de Aç".
-3. Menü çubuğunda 🪺 simgesi belirir. Menüden "Ayarları aç" ile ayar sayfasına girin,
+3. Menü çubuğunda 🪺 simgesi belirir. Menüden "Ayarları aç" ile ayar penceresini açın,
    "Oturum açılınca başlat" ile kendiliğinden başlamasını açın.
 
 Python gerekmez. Tuş ayarları uygulamadan bağımsız saklanır; uygulamayı silmek onları silmez.
