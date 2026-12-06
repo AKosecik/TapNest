@@ -114,3 +114,19 @@ def test_install_scripts():
             assert text.isascii(), name  # eski konsolda bozuk harf olmasın
         else:
             assert (root / name).stat().st_mode & 0o111, name
+
+
+def test_frozen_app_is_started_without_dash_m(tmp_path, monkeypatch):
+    monkeypatch.setattr("sys.frozen", True, raising=False)
+    app = "/Applications/TapNest.app/Contents/MacOS/TapNest"
+    autostart.enable_mac(8765, app, tmp_path / "log", tmp_path / "agents", Run(), uid=501)
+    data = plistlib.loads((tmp_path / "agents" / "com.tapnest.plist").read_bytes())
+    assert data["ProgramArguments"] == [app, "--no-browser", "--port", "8765"]
+
+
+def test_mac_enabled_follows_agent_file(tmp_path):
+    assert autostart.enabled_mac(tmp_path) is False
+    autostart.enable_mac(8765, "/x/python", tmp_path / "log", tmp_path, Run(), uid=501)
+    assert autostart.enabled_mac(tmp_path) is True
+    autostart.disable_mac(tmp_path, Run(), uid=501)
+    assert autostart.enabled_mac(tmp_path) is False

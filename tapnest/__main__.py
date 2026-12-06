@@ -4,12 +4,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import signal
 import sys
 import webbrowser
 
 from aiohttp import web
 
-from tapnest import autostart
+from tapnest import autostart, tray
 from tapnest.auth import Auth
 from tapnest.backends import get_backend
 from tapnest.config import ConfigStore, default_home
@@ -17,7 +18,7 @@ from tapnest.editor import lan_addresses
 from tapnest.server import create_app
 
 
-async def serve(port: int, open_browser: bool) -> int:
+async def serve(port: int, open_browser: bool, show_tray: bool = False) -> int:
     store = ConfigStore()
     backend = get_backend(store)
     runner = web.AppRunner(create_app(store, Auth(store), backend), access_log=None,
@@ -29,6 +30,8 @@ async def serve(port: int, open_browser: bool) -> int:
         except OSError:
             print(f"Port {port} kullanımda. TapNest zaten açık olabilir; "
                   "ya da --port ile başka bir port seçin.")
+            if open_browser:
+                webbrowser.open(f"http://localhost:{port}/editor")
             return 1
         editor = f"http://localhost:{port}/editor"
         print(f"TapNest çalışıyor.\n\nAyar sayfası (bu bilgisayarda): {editor}")
@@ -40,7 +43,16 @@ async def serve(port: int, open_browser: bool) -> int:
         print("\nKapatmak için Ctrl+C.", flush=True)
         if open_browser:
             webbrowser.open(editor)
-        await asyncio.Event().wait()
+        icon = tray.start(port) if show_tray else None
+        stop = asyncio.Event()
+        if sys.platform != "win32":  # simge menüsünden çıkış SIGTERM yollar
+            for name in ("SIGINT", "SIGTERM"):
+                asyncio.get_running_loop().add_signal_handler(getattr(signal, name), stop.set)
+        try:
+            await stop.wait()
+        finally:
+            if icon:
+                icon.terminate()
     finally:
         await runner.cleanup()
     return 0
@@ -61,6 +73,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tapnest")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="ayar sayfasını açma")
+    parser.add_argument("--no-tray", action="store_true", help="menü çubuğu simgesini gösterme")
+    parser.add_argument("--tray-icon", action="store_true", help="kaynaktan çalışırken de simge göster")
+    parser.add_argument("--tray", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--parent", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--autostart", choices=("on", "off"),
                         help="oturum açılınca başlatmayı aç/kapat")
     ensure_streams()
@@ -69,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")  # eski Windows konsolları
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+    if args.tray:
+        tray.run(args.tray, args.parent)
+        return 0
     if args.autostart:
         try:
             if args.autostart == "on":
@@ -82,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         return 0
     try:
-        return asyncio.run(serve(args.port, not args.no_browser))
+        return asyncio.run(serve(args.port, not args.no_browser,
+                                  tray.wanted(args.tray_icon, args.no_tray)))
     except KeyboardInterrupt:
         return 0
 

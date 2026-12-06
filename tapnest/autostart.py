@@ -16,6 +16,8 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
 def _arguments(python: str, port: int) -> list[str]:
+    if getattr(sys, "frozen", False):  # paketlenmiş uygulamada python yok, uygulamanın kendisi var
+        return [python, "--no-browser", "--port", str(port)]
     return [python, "-m", "tapnest", "--no-browser", "--port", str(port)]
 
 
@@ -48,6 +50,10 @@ def enable_mac(port: int, python: str, home: Path, agents: Path,
             return
         wait(0.5)
     raise RuntimeError("Otomatik başlatılamadı (launchctl)")
+
+
+def enabled_mac(agents: Path) -> bool:
+    return (agents / f"{LABEL}.plist").exists()
 
 
 def disable_mac(agents: Path, run: Callable[[list[str]], int] = _run,
@@ -99,6 +105,10 @@ def enable(port: int) -> None:
         enable_windows(port, sys.executable)
     else:
         raise RuntimeError("Otomatik başlatma yalnız macOS ve Windows'ta desteklenir")
+
+
+def enabled() -> bool:
+    return sys.platform == "darwin" and enabled_mac(_agents())
 
 
 def disable() -> None:

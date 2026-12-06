@@ -5,6 +5,21 @@ uygulama açma, kısayol gönderme, ses ayarı ve mikrofon susturma.
 
 ## Kurulum
 
+### Mac: uygulama (önerilen)
+
+1. `TapNest.dmg` dosyasını açıp **TapNest**'i Uygulamalar klasörüne sürükleyin.
+2. İlk açılışta Mac "açılamıyor" derse: Sistem Ayarları > Gizlilik ve Güvenlik > "Yine de Aç".
+3. Menü çubuğunda 🪺 simgesi belirir. Menüden "Ayarları aç" ile ayar sayfasına girin,
+   "Oturum açılınca başlat" ile kendiliğinden başlamasını açın.
+
+Python gerekmez. Tuş ayarları uygulamadan bağımsız saklanır; uygulamayı silmek onları silmez.
+Eski betikle kurduysanız önce `kaldir-mac.command`'ı çalıştırın.
+
+Kendiniz üretmek için: `pip install -e ".[app]"` sonra `packaging/build-mac.sh`
+(çıktı: `dist/TapNest.dmg`).
+
+### Betikle kurulum (Mac / Windows)
+
 Gerekenler: **Python 3.11 veya üzeri** ([python.org](https://www.python.org/downloads/))
 ve kurulum sırasında internet. Zip dosyasını açıp ilgili betiği çalıştırın.
 
@@ -22,9 +37,11 @@ Ayar sayfası: <http://localhost:8765/editor>
 
 Her bilgisayarın tuşları ve eşleştirmesi ayrıdır.
 
-> Windows tarafı henüz gerçek bir Windows bilgisayarda **denenmedi**.
+> Windows tarafı henüz gerçek bir Windows bilgisayarda **denenmedi**; Windows için
+> uygulama paketi de henüz yok.
 
-Kurmadan elle çalıştırmak için: `python -m tapnest` (`--port 9000`, `--no-browser`).
+Kurmadan elle çalıştırmak için: `python -m tapnest` (`--port 9000`, `--no-browser`;
+menü çubuğu simgesi için `--tray-icon`).
 
 ## Tuşlar
 
